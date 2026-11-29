@@ -5,7 +5,7 @@
 # only the NEW threads since yesterday. Deterministic · zero model · $0.
 #
 # These are the ACTUAL files running the nika distribution campaign
-# (2026-07) — copied verbatim, not a demo. Engine: github.com/supernovae-st/nika
+# (2026-07) — copied verbatim, not a demo. Engine: github.com/nika-open/nika
 # target-sub new threads → keyword filter → only the NEW ones since last run
 nika: warmup-radar
 

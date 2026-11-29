@@ -4,7 +4,7 @@
 # real nika workspace deps → diff vs last run → only the new ships.
 #
 # These are the ACTUAL files running the nika distribution campaign
-# (2026-07) — copied verbatim, not a demo. Engine: github.com/supernovae-st/nika
+# (2026-07) — copied verbatim, not a demo. Engine: github.com/nika-open/nika
 # release feeds of our real Rust deps → diff vs last run → only the NEW ships
 nika: deps-radar
 

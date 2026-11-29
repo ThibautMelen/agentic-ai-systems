@@ -35,18 +35,18 @@ The hen reads the recipe **before** turning on the oven. 🐔
 Each file is self-contained, uses `model: mock/echo` (offline, **no API key**), and passes `nika check` — try them:
 
 ```bash
-brew install supernovae-st/tap/nika    # single binary (or grab a release tarball)
+brew install nika-open/tap/nika       # single binary (or grab a release tarball)
 nika check patterns-as-code/02-routing.nika
 nika run   patterns-as-code/02-routing.nika
 ```
 
-![A broken pattern file: nika check catches the DAG bug with a named finding, the three-line fix, then a clean verdict — before any token is spent](https://raw.githubusercontent.com/supernovae-st/nika/main/media/gifs/static-check-fix.optimized.gif)
+![A broken pattern file: nika check catches the DAG bug with a named finding, the three-line fix, then a clean verdict — before any token is spent](https://raw.githubusercontent.com/nika-open/nika/main/media/gifs/static-check-fix.optimized.gif)
 
 *The check loop above is real terminal output from the released binary — the same gate CI runs on this folder.*
 
-**And the file IS the DAG** — open any of these in VS Code ([extension](https://marketplace.visualstudio.com/items?itemName=supernovae.nika-lang)) and the YAML renders as a live graph:
+**And the file IS the DAG** — open any of these in VS Code ([extension](https://marketplace.visualstudio.com/items?itemName=supernovae.nika)) and the YAML renders as a live graph:
 
-![The same .nika file rendered as an interactive DAG canvas in VS Code — yaml to dag, one keystroke](https://raw.githubusercontent.com/supernovae-st/nika-vscode/main/media/dag-execution.gif)
+![The same .nika file rendered as an interactive DAG canvas in VS Code — yaml to dag, one keystroke](https://raw.githubusercontent.com/nika-open/nika-vscode/main/media/dag-execution.gif)
 
 
 | Pattern | File | The pattern's essence, in file form |
@@ -57,10 +57,10 @@ nika run   patterns-as-code/02-routing.nika
 | [🦑 Orchestrator-Workers](../workflows/04-orchestrator-workers.md) | [`04-orchestrator-workers.nika`](04-orchestrator-workers.nika) | planner invents the work list at runtime; the DAG shape stays fixed & reviewable |
 | [🩻 Evaluator-Optimizer](../workflows/05-evaluator-optimizer.md) | [`05-evaluator-optimizer.nika`](05-evaluator-optimizer.nika) | generate → score against a schema → improve only `when:` the score says so |
 
-And the [🐔 Autonomous Agent](../agents/autonomous.md) is a verb, not a diagram: an `agent:` task carries its **own budget** (`max_turns`, `max_tokens_total`) and a **default-deny tool whitelist** — autonomy inside a fence (see [`23-code-review`](https://github.com/supernovae-st/nika/blob/main/examples/23-code-review.nika.yaml) in the engine's examples).
+And the [🐔 Autonomous Agent](../agents/autonomous.md) is a verb, not a diagram: an `agent:` task carries its **own budget** (`max_turns`, `max_tokens_total`) and a **default-deny tool whitelist** — autonomy inside a fence (see [`06-code-review`](https://github.com/nika-open/nika-spec/blob/main/examples/06-code-review.nika) in the spec's examples).
 
 > [!NOTE]
-> These five files are **checked in CI on every push** by [`nika-action`](https://github.com/supernovae-st/nika-action) (check lane — static, zero secrets). If a pattern file stops being valid, the build goes red. Pedagogy with receipts.
+> These five files are **checked in CI on every push** by [`nika-action`](https://github.com/nika-open/nika-action) (check lane — static, zero secrets). If a pattern file stops being valid, the build goes red. Pedagogy with receipts.
 
 ## A checker that earns its keep
 
@@ -70,7 +70,7 @@ While writing these five files for this repo, `nika check` caught a real bug bef
 
 - These files show the *patterns*; real workflows swap `mock/echo` for a provider (local-first: Ollama, llama.cpp, vLLM — then Mistral, Anthropic, OpenAI, and friends).
 - Open-ended loops (the Autonomous Agent's territory) don't belong in a static DAG — Nika fences them inside the `agent:` verb rather than pretending a diagram can contain them.
-- *Disclosure:* [Nika](https://github.com/supernovae-st/nika) (AGPL-3.0, Rust, single binary) is built by this repo's author. The pattern taxonomy above is Anthropic's; the files are one way to make it executable — [LangGraph](https://github.com/langchain-ai/langgraph), [Mastra](https://github.com/mastra-ai/mastra) and others are code-first takes on the same ideas.
+- *Disclosure:* [Nika](https://github.com/nika-open/nika) (AGPL-3.0, Rust, single binary) is built by this repo's author. The pattern taxonomy above is Anthropic's; the files are one way to make it executable — [LangGraph](https://github.com/langchain-ai/langgraph), [Mastra](https://github.com/mastra-ai/mastra) and others are code-first takes on the same ideas.
 
 ---
 

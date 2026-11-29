@@ -5,7 +5,7 @@
 # one NDJSON line per run. The before/after of every launch peak.
 #
 # These are the ACTUAL files running the nika distribution campaign
-# (2026-07) — copied verbatim, not a demo. Engine: github.com/supernovae-st/nika
+# (2026-07) — copied verbatim, not a demo. Engine: github.com/nika-open/nika
 # multi-repo gh traffic + release downloads → one NDJSON line per run
 nika: traffic-baseline
 
