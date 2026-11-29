@@ -5,7 +5,7 @@ Thanks for helping the coop!
 ## Requirements (every PR)
 
 - **Official sources** — claims link to primary docs (dated when the fact is time-sensitive)
-- **Code examples** — runnable beats pseudocode; if it's a `.nika.yaml`, it must pass `nika check`
+- **Code examples** — runnable beats pseudocode; if it's a `.nika` file, it must pass `nika check`
 - **Mermaid diagrams** — follow [Visual Standards](reference/visual-standards.md)
 - **Established format** — breadcrumb header, TL;DR quote, bottom nav (copy an existing page)
 

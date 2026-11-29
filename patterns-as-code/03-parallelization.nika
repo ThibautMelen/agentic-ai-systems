@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://nika.sh/spec/v1/workflow.schema.json
+#
+# 🛤️ Parallelization — as code.
+# Tasks with no dependency between them run concurrently (implicit DAG
+# parallelism); the fan-in waits on its `with:` bindings. for_each adds
+# map-style fan-out with a concurrency cap.
+#
+# Prove it offline:
+#   nika check 03-parallelization.nika
+nika: parallelization
+
+model: mock/echo
+const:
+  proposal: "move the coop to solar power"
+
+tasks:
+  # no deps between these three → they run in parallel (sectioning)
+  pros:
+    infer:
+      prompt: "List the 3 strongest pros of ${{ const.proposal }}"
+  cons:
+    infer:
+      prompt: "List the 3 strongest cons of ${{ const.proposal }}"
+  costs:
+    infer:
+      prompt: "Estimate rough costs of ${{ const.proposal }}"
+
+  # voting variant: same question, several independent drafts
+  vote:
+    for_each:
+      items: ${{ [1, 2, 3] }}
+      max_parallel: 3
+    with:
+      n: ${{ index }}
+    infer:
+      prompt: "Judge #${{ with.n }} · should we do it? One-line verdict on ${{ const.proposal }}"
+
+  synthesize:
+    with:
+      pros: ${{ tasks.pros.output }}
+      cons: ${{ tasks.cons.output }}
+      costs: ${{ tasks.costs.output }}
+      vote: ${{ tasks.vote.output }}
+    infer:
+      prompt: >-
+        Merge into one recommendation ·
+        pros ${{ with.pros }} · cons ${{ with.cons }} ·
+        costs ${{ with.costs }} · votes ${{ with.vote }}

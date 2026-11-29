@@ -7,18 +7,17 @@
 # orchestrator pattern without giving up reviewability.
 #
 # Prove it offline:
-#   nika check 04-orchestrator-workers.nika.yaml
-nika: v1
-workflow: orchestrator-workers
+#   nika check 04-orchestrator-workers.nika
+nika: orchestrator-workers
 
 model: mock/echo
-vars:
+const:
   goal: "audit the chicken-coop codebase for security issues"
 
 tasks:
-  - id: plan
+  plan:
     infer:
-      prompt: "Break this goal into 3-5 independent subtasks · ${{ vars.goal }}"
+      prompt: "Break this goal into 3-5 independent subtasks · ${{ const.goal }}"
       schema:
         type: object
         required: [subtasks]
@@ -29,19 +28,21 @@ tasks:
             maxItems: 5
             items: { type: string }
 
-  - id: worker
-    depends_on: [plan]
-    for_each: ${{ tasks.plan.output.subtasks }}
-    max_parallel: 3
-    fail_fast: false
+  worker:
+    with:
+      plan_subtasks: ${{ tasks.plan.output.subtasks }}
+      subtask: ${{ item }}
+    for_each:
+      items: ${{ with.plan_subtasks }}
+      max_parallel: 3
+      fail_fast: false
     on_error:
       recover: null            # one failed worker never kills the batch
-    with:
-      subtask: ${{ item }}
     infer:
       prompt: "You are a specialist. Do exactly this subtask and report · ${{ with.subtask }}"
 
-  - id: synthesize
-    depends_on: [worker]
+  synthesize:
+    with:
+      worker: ${{ tasks.worker.output }}
     infer:
-      prompt: "Merge the worker reports into one findings list · ${{ tasks.worker.output }}"
+      prompt: "Merge the worker reports into one findings list · ${{ with.worker }}"

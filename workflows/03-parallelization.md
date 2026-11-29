@@ -37,9 +37,9 @@ flowchart LR
 
 **What it looks like for real** — parallel waves executing in the terminal (tasks with no mutual deps run concurrently, the lanes are the fan-out):
 
-![nika run executes independent tasks in parallel waves — live lanes, per-task timings, then the verdict](https://raw.githubusercontent.com/supernovae-st/nika/main/media/gifs/dag-execution.optimized.gif)
+![nika run executes independent tasks in parallel waves — live lanes, per-task timings, then the verdict](https://raw.githubusercontent.com/nika-open/nika/main/media/gifs/dag-execution.optimized.gif)
 
-*From the runnable version of this exact pattern: [`03-parallelization.nika.yaml`](../patterns-as-code/03-parallelization.nika.yaml) — offline, no API key.*
+*From the runnable version of this exact pattern: [`03-parallelization.nika`](../patterns-as-code/03-parallelization.nika) — offline, no API key.*
 
 ## Key Insight
 
@@ -239,7 +239,7 @@ flowchart TB
 
 ## 📜 This pattern, as a file
 
-Runnable version (offline mock, no API key · `nika check` proves the DAG before any token is spent): [`patterns-as-code/03-parallelization.nika.yaml`](../patterns-as-code/03-parallelization.nika.yaml) — see [Patterns as Code](../patterns-as-code/).
+Runnable version (offline mock, no API key · `nika check` proves the DAG before any token is spent): [`patterns-as-code/03-parallelization.nika`](../patterns-as-code/03-parallelization.nika) — see [Patterns as Code](../patterns-as-code/).
 
 <div align="center">
 

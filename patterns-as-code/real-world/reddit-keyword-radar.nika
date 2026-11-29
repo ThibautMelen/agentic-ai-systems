@@ -5,12 +5,11 @@
 # only the NEW threads since yesterday. Deterministic · zero model · $0.
 #
 # These are the ACTUAL files running the nika distribution campaign
-# (2026-07) — copied verbatim, not a demo. Engine: github.com/supernovae-st/nika
-nika: v1
-workflow: warmup-radar
-description: "target-sub new threads → keyword filter → only the NEW ones since last run"
+# (2026-07) — copied verbatim, not a demo. Engine: github.com/nika-open/nika
+# target-sub new threads → keyword filter → only the NEW ones since last run
+nika: warmup-radar
 
-vars:
+const:
   feeds:
     - "https://old.reddit.com/r/rust/new/.rss"
     - "https://old.reddit.com/r/LocalLLaMA/new/.rss"
@@ -19,20 +18,31 @@ vars:
   state_path: "./state/radar-seen.json"
   out_path: "./radar-latest.md"
 
+# The boundary: the one host the feeds name, the two state/report files.
+# A bound cannot interpolate, so the paths repeat the const values above.
+permits:
+  tools: ["nika:fetch", "nika:jq", "nika:read", "nika:write"]
+  net:
+    http: ["old.reddit.com"]
+  fs:
+    read: ["./state/radar-seen.json"]
+    write: ["./radar-latest.md", "./state/radar-seen.json"]
+
 tasks:
   # First run has no state file · recover to the empty list (not-found ONLY).
-  - id: previous
+  previous:
     invoke:
       tool: "nika:read"
-      args: { path: "${{ vars.state_path }}" }
+      args: { path: "${{ const.state_path }}" }
     on_error:
       on_codes: [NIKA-BUILTIN-READ-001]
       recover: []
 
-  - id: pull
-    for_each: ${{ vars.feeds }}
-    max_parallel: 1              # polite · sequential
-    fail_fast: false
+  pull:
+    for_each:
+      items: ${{ const.feeds }}
+      max_parallel: 1              # polite · sequential
+      fail_fast: false
     on_error:
       recover: { items: [] }     # a 403/429'd feed yields empty · the run lives
     invoke:
@@ -43,64 +53,70 @@ tasks:
         headers:
           user-agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
 
-  - id: matches
-    depends_on: [pull]
+  matches:
+    with:
+      pull: ${{ tasks.pull.output }}
     invoke:
       tool: "nika:jq"
       args:
-        input: ${{ tasks.pull.output }}
+        input: ${{ with.pull }}
         expression: |
           [ .[] | .items[]? | { title, url: .link, published } ]
-          | map(select(.title != null and (.title | test("${{ vars.keywords }}"; "i"))))
+          | map(select(.title != null and (.title | test("${{ const.keywords }}"; "i"))))
           | unique_by(.url)
           | sort_by(.published) | reverse
 
-  - id: fresh
-    depends_on: [previous, matches]
+  fresh:
+    with:
+      previous: ${{ tasks.previous.output }}
+      matches: ${{ tasks.matches.output }}
     invoke:
       tool: "nika:jq"
       args:
         input:
-          prev: ${{ tasks.previous.output }}
-          cur: ${{ tasks.matches.output }}
+          prev: ${{ with.previous }}
+          cur: ${{ with.matches }}
         expression: |
           (.prev | if type == "string" then (try fromjson catch []) else . end
                  | if type == "array" then . else [] end) as $seen
           | .cur - $seen
 
-  - id: shortlist
-    depends_on: [fresh]
+  shortlist:
+    with:
+      fresh: ${{ tasks.fresh.output }}
     invoke:
       tool: "nika:jq"
       args:
-        input: ${{ tasks.fresh.output }}
+        input: ${{ with.fresh }}
         expression: |
           if length == 0
           then "nothing new since last run — go engage with yesterday's threads"
           else map("- [" + .title + "](" + (.url // "?") + ")") | join("\n")
           end
 
-  - id: report
-    depends_on: [shortlist]
+  report:
+    with:
+      shortlist: ${{ tasks.shortlist.output }}
     invoke:
       tool: "nika:write"
       args:
-        path: "${{ vars.out_path }}"
-        content: "${{ tasks.shortlist.output }}"
+        path: "${{ const.out_path }}"
+        content: "${{ with.shortlist }}"
         overwrite: true
 
-  - id: save_state
-    depends_on: [matches]
+  save_state:
+    with:
+      matches: ${{ tasks.matches.output }}
     invoke:
       tool: "nika:write"
       args:
-        path: "${{ vars.state_path }}"
-        content: "${{ tasks.matches.output }}"
+        path: "${{ const.state_path }}"
+        content: "${{ with.matches }}"
         create_dirs: true
         overwrite: true
 
 outputs:
   new_threads:
     value: ${{ tasks.fresh.output }}
-    type: array
+    type: { array: { object: {}, additional: true } }
     description: "threads matching the expertise keywords, unseen until now"

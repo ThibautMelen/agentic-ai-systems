@@ -4,12 +4,11 @@
 # real nika workspace deps → diff vs last run → only the new ships.
 #
 # These are the ACTUAL files running the nika distribution campaign
-# (2026-07) — copied verbatim, not a demo. Engine: github.com/supernovae-st/nika
-nika: v1
-workflow: deps-radar
-description: "release feeds of our real Rust deps → diff vs last run → only the NEW ships"
+# (2026-07) — copied verbatim, not a demo. Engine: github.com/nika-open/nika
+# release feeds of our real Rust deps → diff vs last run → only the NEW ships
+nika: deps-radar
 
-vars:
+const:
   feeds:
     - "https://github.com/tokio-rs/tokio/releases.atom"
     - "https://github.com/seanmonstar/reqwest/releases.atom"
@@ -19,19 +18,30 @@ vars:
   state_path: "./state/deps-seen.json"
   out_path: "./deps-latest.md"
 
+# The boundary: the one host the feeds name, the two state/report files.
+# A bound cannot interpolate, so the paths repeat the const values above.
+permits:
+  tools: ["nika:fetch", "nika:jq", "nika:read", "nika:write"]
+  net:
+    http: ["github.com"]
+  fs:
+    read: ["./state/deps-seen.json"]
+    write: ["./deps-latest.md", "./state/deps-seen.json"]
+
 tasks:
-  - id: previous
+  previous:
     invoke:
       tool: "nika:read"
-      args: { path: "${{ vars.state_path }}" }
+      args: { path: "${{ const.state_path }}" }
     on_error:
       on_codes: [NIKA-BUILTIN-READ-001]
       recover: []
 
-  - id: pull
-    for_each: ${{ vars.feeds }}
-    max_parallel: 2
-    fail_fast: false
+  pull:
+    for_each:
+      items: ${{ const.feeds }}
+      max_parallel: 2
+      fail_fast: false
     on_error:
       recover: { items: [] }
     invoke:
@@ -40,62 +50,68 @@ tasks:
         url: "${{ item }}"
         mode: feed
 
-  - id: releases
-    depends_on: [pull]
+  releases:
+    with:
+      pull: ${{ tasks.pull.output }}
     invoke:
       tool: "nika:jq"
       args:
-        input: ${{ tasks.pull.output }}
+        input: ${{ with.pull }}
         expression: |
           [ .[] | .items[]? | { title, url: .link, published } ]
           | unique_by(.url) | sort_by(.published) | reverse | .[0:40]
 
-  - id: fresh
-    depends_on: [previous, releases]
+  fresh:
+    with:
+      previous: ${{ tasks.previous.output }}
+      releases: ${{ tasks.releases.output }}
     invoke:
       tool: "nika:jq"
       args:
         input:
-          prev: ${{ tasks.previous.output }}
-          cur: ${{ tasks.releases.output }}
+          prev: ${{ with.previous }}
+          cur: ${{ with.releases }}
         expression: |
           (.prev | if type == "string" then (try fromjson catch []) else . end
                  | if type == "array" then . else [] end) as $seen
           | .cur - $seen
 
-  - id: shortlist
-    depends_on: [fresh]
+  shortlist:
+    with:
+      fresh: ${{ tasks.fresh.output }}
     invoke:
       tool: "nika:jq"
       args:
-        input: ${{ tasks.fresh.output }}
+        input: ${{ with.fresh }}
         expression: |
           if length == 0
           then "nothing new since last run"
           else map("- [" + .title + "](" + (.url // "?") + ")") | join("\n")
           end
 
-  - id: report
-    depends_on: [shortlist]
+  report:
+    with:
+      shortlist: ${{ tasks.shortlist.output }}
     invoke:
       tool: "nika:write"
       args:
-        path: "${{ vars.out_path }}"
-        content: "${{ tasks.shortlist.output }}"
+        path: "${{ const.out_path }}"
+        content: "${{ with.shortlist }}"
         overwrite: true
 
-  - id: save_state
-    depends_on: [releases]
+  save_state:
+    with:
+      releases: ${{ tasks.releases.output }}
     invoke:
       tool: "nika:write"
       args:
-        path: "${{ vars.state_path }}"
-        content: "${{ tasks.releases.output }}"
+        path: "${{ const.state_path }}"
+        content: "${{ with.releases }}"
         create_dirs: true
         overwrite: true
 
 outputs:
   new_releases:
     value: ${{ tasks.fresh.output }}
-    type: array
+    type: { array: { object: {}, additional: true } }
     description: "dependency releases unseen until now"

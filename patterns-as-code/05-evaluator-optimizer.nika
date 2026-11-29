@@ -7,23 +7,23 @@
 # the agent: verb's territory.
 #
 # Prove it offline:
-#   nika check 05-evaluator-optimizer.nika.yaml
-nika: v1
-workflow: evaluator-optimizer
+#   nika check 05-evaluator-optimizer.nika
+nika: evaluator-optimizer
 
 model: mock/echo
-vars:
+const:
   brief: "a launch tweet for a solar-powered chicken coop"
 
 tasks:
-  - id: draft
+  draft:
     infer:
-      prompt: "Write ${{ vars.brief }}"
+      prompt: "Write ${{ const.brief }}"
 
-  - id: evaluate
-    depends_on: [draft]
+  evaluate:
+    with:
+      draft: ${{ tasks.draft.output }}
     infer:
-      prompt: "Score this draft 0-10 and critique it · ${{ tasks.draft.output }}"
+      prompt: "Score this draft 0-10 and critique it · ${{ with.draft }}"
       schema:
         type: object
         required: [score, critique]
@@ -31,10 +31,13 @@ tasks:
           score: { type: integer, minimum: 0, maximum: 10 }
           critique: { type: string }
 
-  - id: improve
-    depends_on: [draft, evaluate]
-    when: ${{ tasks.evaluate.output.score < 8 }}
+  improve:
+    with:
+      draft: ${{ tasks.draft.output }}
+      evaluate_score: ${{ tasks.evaluate.output.score }}
+      evaluate_critique: ${{ tasks.evaluate.output.critique }}
+    when: ${{ with.evaluate_score < 8 }}
     infer:
       prompt: >-
-        Rewrite using this critique · ${{ tasks.evaluate.output.critique }} ·
-        original · ${{ tasks.draft.output }}
+        Rewrite using this critique · ${{ with.evaluate_critique }} ·
+        original · ${{ with.draft }}

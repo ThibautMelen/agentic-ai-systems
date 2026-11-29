@@ -91,7 +91,7 @@ Routing works well for complex tasks where there are **distinct categories** tha
 
 ## 📜 This pattern, as a file
 
-Runnable version (offline mock, no API key · `nika check` proves the DAG before any token is spent): [`patterns-as-code/02-routing.nika.yaml`](../patterns-as-code/02-routing.nika.yaml) — see [Patterns as Code](../patterns-as-code/).
+Runnable version (offline mock, no API key · `nika check` proves the DAG before any token is spent): [`patterns-as-code/02-routing.nika`](../patterns-as-code/02-routing.nika) — see [Patterns as Code](../patterns-as-code/).
 
 <div align="center">
 

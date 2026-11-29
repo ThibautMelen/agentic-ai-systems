@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://nika.sh/spec/v1/workflow.schema.json
+#
+# 🚦 Routing — as code.
+# One classifier step, then `when:` gates (CEL) dispatch to the matching
+# specialist. Non-matching branches are skipped, not failed.
+#
+# Prove it offline:
+#   nika check 02-routing.nika
+nika: routing
+
+model: mock/echo
+const:
+  ticket: "My invoice from March was charged twice."
+
+tasks:
+  classify:
+    infer:
+      prompt: "Classify this support ticket · ${{ const.ticket }}"
+      schema:
+        type: object
+        required: [category]
+        properties:
+          category: { type: string, enum: [billing, technical, general] }
+
+  billing:
+    with:
+      classify_category: ${{ tasks.classify.output.category }}
+    when: ${{ with.classify_category == 'billing' }}
+    infer:
+      prompt: "Draft a billing-team reply · ${{ const.ticket }}"
+
+  technical:
+    with:
+      classify_category: ${{ tasks.classify.output.category }}
+    when: ${{ with.classify_category == 'technical' }}
+    infer:
+      prompt: "Draft a technical-support reply · ${{ const.ticket }}"
+
+  general:
+    with:
+      classify_category: ${{ tasks.classify.output.category }}
+    when: ${{ with.classify_category == 'general' }}
+    infer:
+      prompt: "Draft a friendly general reply · ${{ const.ticket }}"
