@@ -29,9 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4
       - name: plan with receipts (check lane · zero secrets)
-        uses: supernovae-st/nika-action@v1
+        uses: nika-open/nika-action@v1
         with:
-          workflow: patterns-as-code/${{ matrix.pattern }}.nika.yaml
+          workflow: patterns-as-code/${{ matrix.pattern }}.nika
           mode: check
           comment: 'false'
 
