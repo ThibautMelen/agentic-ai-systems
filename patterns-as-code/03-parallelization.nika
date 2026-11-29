@@ -2,43 +2,47 @@
 #
 # 🛤️ Parallelization — as code.
 # Tasks with no dependency between them run concurrently (implicit DAG
-# parallelism); the fan-in waits on depends_on. for_each adds map-style
-# fan-out with a concurrency cap.
+# parallelism); the fan-in waits on its `with:` bindings. for_each adds
+# map-style fan-out with a concurrency cap.
 #
 # Prove it offline:
-#   nika check 03-parallelization.nika.yaml
-nika: v1
-workflow: parallelization
+#   nika check 03-parallelization.nika
+nika: parallelization
 
 model: mock/echo
-vars:
+const:
   proposal: "move the coop to solar power"
 
 tasks:
   # no deps between these three → they run in parallel (sectioning)
-  - id: pros
+  pros:
     infer:
-      prompt: "List the 3 strongest pros of ${{ vars.proposal }}"
-  - id: cons
+      prompt: "List the 3 strongest pros of ${{ const.proposal }}"
+  cons:
     infer:
-      prompt: "List the 3 strongest cons of ${{ vars.proposal }}"
-  - id: costs
+      prompt: "List the 3 strongest cons of ${{ const.proposal }}"
+  costs:
     infer:
-      prompt: "Estimate rough costs of ${{ vars.proposal }}"
+      prompt: "Estimate rough costs of ${{ const.proposal }}"
 
   # voting variant: same question, several independent drafts
-  - id: vote
-    for_each: ${{ [1, 2, 3] }}
-    max_parallel: 3
+  vote:
+    for_each:
+      items: ${{ [1, 2, 3] }}
+      max_parallel: 3
     with:
       n: ${{ index }}
     infer:
-      prompt: "Judge #${{ with.n }} · should we do it? One-line verdict on ${{ vars.proposal }}"
+      prompt: "Judge #${{ with.n }} · should we do it? One-line verdict on ${{ const.proposal }}"
 
-  - id: synthesize
-    depends_on: [pros, cons, costs, vote]
+  synthesize:
+    with:
+      pros: ${{ tasks.pros.output }}
+      cons: ${{ tasks.cons.output }}
+      costs: ${{ tasks.costs.output }}
+      vote: ${{ tasks.vote.output }}
     infer:
       prompt: >-
         Merge into one recommendation ·
-        pros ${{ tasks.pros.output }} · cons ${{ tasks.cons.output }} ·
-        costs ${{ tasks.costs.output }} · votes ${{ tasks.vote.output }}
+        pros ${{ with.pros }} · cons ${{ with.cons }} ·
+        costs ${{ with.costs }} · votes ${{ with.vote }}

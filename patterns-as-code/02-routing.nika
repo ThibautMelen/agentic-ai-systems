@@ -5,38 +5,40 @@
 # specialist. Non-matching branches are skipped, not failed.
 #
 # Prove it offline:
-#   nika check 02-routing.nika.yaml
-nika: v1
-workflow: routing
+#   nika check 02-routing.nika
+nika: routing
 
 model: mock/echo
-vars:
+const:
   ticket: "My invoice from March was charged twice."
 
 tasks:
-  - id: classify
+  classify:
     infer:
-      prompt: "Classify this support ticket · ${{ vars.ticket }}"
+      prompt: "Classify this support ticket · ${{ const.ticket }}"
       schema:
         type: object
         required: [category]
         properties:
           category: { type: string, enum: [billing, technical, general] }
 
-  - id: billing
-    depends_on: [classify]
-    when: ${{ tasks.classify.output.category == 'billing' }}
+  billing:
+    with:
+      classify_category: ${{ tasks.classify.output.category }}
+    when: ${{ with.classify_category == 'billing' }}
     infer:
-      prompt: "Draft a billing-team reply · ${{ vars.ticket }}"
+      prompt: "Draft a billing-team reply · ${{ const.ticket }}"
 
-  - id: technical
-    depends_on: [classify]
-    when: ${{ tasks.classify.output.category == 'technical' }}
+  technical:
+    with:
+      classify_category: ${{ tasks.classify.output.category }}
+    when: ${{ with.classify_category == 'technical' }}
     infer:
-      prompt: "Draft a technical-support reply · ${{ vars.ticket }}"
+      prompt: "Draft a technical-support reply · ${{ const.ticket }}"
 
-  - id: general
-    depends_on: [classify]
-    when: ${{ tasks.classify.output.category == 'general' }}
+  general:
+    with:
+      classify_category: ${{ tasks.classify.output.category }}
+    when: ${{ with.classify_category == 'general' }}
     infer:
-      prompt: "Draft a friendly general reply · ${{ vars.ticket }}"
+      prompt: "Draft a friendly general reply · ${{ const.ticket }}"
