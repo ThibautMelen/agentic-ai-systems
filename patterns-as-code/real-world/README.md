@@ -1,12 +1,12 @@
 # 🛰️ Real-World Radars
 
-**These are the actual files running the [nika](https://github.com/supernovae-st/nika) distribution campaign** (July 2026) — copied verbatim from the operator's daily rhythm, not demos. Each one is checked by this repo's CI on every push.
+**These are the actual files running the [nika](https://github.com/supernovae-st/nika) distribution campaign** (July 2026) — copied verbatim from the operator's daily rhythm, not demos (since migrated to the Nika 0.125 `.nika` grammar). Each one is checked by this repo's CI on every push.
 
 | File | What it does every morning | Cost |
 |---|---|---|
-| [`reddit-keyword-radar.nika.yaml`](reddit-keyword-radar.nika.yaml) | Target-subreddit feeds → keyword filter → diff vs yesterday → only NEW threads | $0 · zero model |
-| [`github-traffic-ledger.nika.yaml`](github-traffic-ledger.nika.yaml) | GitHub traffic + release downloads (human/CI split) across 4 repos → one NDJSON line/day | $0 · zero model |
-| [`deps-release-radar.nika.yaml`](deps-release-radar.nika.yaml) | Release feeds of the real workspace deps → only the new ships | $0 · zero model |
+| [`reddit-keyword-radar.nika`](reddit-keyword-radar.nika) | Target-subreddit feeds → keyword filter → diff vs yesterday → only NEW threads | $0 · zero model |
+| [`github-traffic-ledger.nika`](github-traffic-ledger.nika) | GitHub traffic + release downloads (human/CI split) across 4 repos → one NDJSON line/day | $0 · zero model |
+| [`deps-release-radar.nika`](deps-release-radar.nika) | Release feeds of the real workspace deps → only the new ships | $0 · zero model |
 
 ## Why they're interesting as *patterns*
 
@@ -23,8 +23,8 @@
 
 ```bash
 brew install supernovae-st/tap/nika
-nika check reddit-keyword-radar.nika.yaml   # static audit, offline
-nika run  reddit-keyword-radar.nika.yaml    # zero keys needed
+nika check reddit-keyword-radar.nika   # static audit, offline
+nika run  reddit-keyword-radar.nika    # zero keys needed
 ```
 
-The traffic ledger needs `gh` authenticated against your own repos — swap the `repos:` var and it measures *your* campaign instead.
+The traffic ledger needs `gh` authenticated against your own repos — swap the `repos:` const and it measures *your* campaign instead.

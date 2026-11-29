@@ -197,7 +197,7 @@ Task(
 
 ## 📜 This pattern, as a file
 
-Runnable version (offline mock, no API key · `nika check` proves the DAG before any token is spent): [`patterns-as-code/04-orchestrator-workers.nika.yaml`](../patterns-as-code/04-orchestrator-workers.nika.yaml) — see [Patterns as Code](../patterns-as-code/).
+Runnable version (offline mock, no API key · `nika check` proves the DAG before any token is spent): [`patterns-as-code/04-orchestrator-workers.nika`](../patterns-as-code/04-orchestrator-workers.nika) — see [Patterns as Code](../patterns-as-code/).
 
 <div align="center">
 
